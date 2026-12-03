@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 1,
+  "id": "test_lab_jn",
+  "name": "Test Lab",
+  "author": "Jost Neilson",
+  "repoUrl": "https://github.com/jostneilson/remnote-test-lab",
+  "version": {
+    "major": 0,
+    "minor": 1,
+    "patch": 0
+  },
+  "enableOnMobile": true,
+  "requestNative": false,
+  "unlisted": true,
+  "description": "Full practice tests, confidence tracking, readable attempt history, and automatic review of missed questions.",
+  "requiredScopes": [
+    {
+      "type": "All",
+      "level": "ReadCreateModifyDelete"
+    }
+  ],
+  "supportUrl": "https://github.com/jostneilson/remnote-test-lab/issues"
+}
