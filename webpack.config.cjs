@@ -19,7 +19,7 @@ const SANDBOX_SUFFIX = '-sandbox';
 
 const config = {
   mode: isProd ? 'production' : 'development',
-  entry: glob.sync('./src/widgets/**/*.tsx').reduce((obj, el) => {
+  entry: ['./src/widgets/index.tsx','./src/widgets/native_document.tsx','./src/widgets/native_confidence.tsx','./src/widgets/native_sidebar.tsx'].reduce((obj, el) => {
     const rel = path
       .relative('src/widgets', el)
       .replace(/\.[tj]sx?$/, '')
@@ -33,6 +33,7 @@ const config = {
   output: {
     path: resolve(__dirname, 'dist'),
     filename: `[name].js`,
+    clean: true,
     publicPath: '',
   },
   resolve: {
@@ -72,7 +73,7 @@ const config = {
       const urlSearchParams = new URLSearchParams(window.location.search);
       const queryParams = Object.fromEntries(urlSearchParams.entries());
       const widgetName = queryParams["widgetName"];
-      if (!["index", "test_lab", "test_lab_launcher"].includes(widgetName)) {
+      if (!["index", "native_document", "native_confidence", "native_sidebar"].includes(widgetName)) {
         document.body.textContent="Open Test Lab from RemNote.";
       } else {
       const s = document.createElement('script');

@@ -1,57 +1,54 @@
-# Test Lab: agent interface v1
+# Agent guide — native tests and progress
 
-## Start here when the user requests an adaptive test
+Create ordinary native multiple-choice documents. Never require a Test Lab question player, modal, document-ID entry or JSON bank import.
 
-Search the user's RemNote knowledge base for **Test Lab — Attempt History**, then read the relevant attempt documents. Read the contents, not just search snippets. An attempt is complete only if it contains the exact note `TestLab attempt complete v1`. A score in an incomplete attempt is not evidence of a finished save. If complete history cannot be found, say so and build a baseline test from verified course sources.
+## Create a designated test
 
-The summary note begins `Attempt summary v1: ` followed by JSON with attemptId, documentId, course, title, timestamps, optional parentAttemptId, total, correct, percent, confidentWrong and review. Each question has a `Record JSON v1: ` child containing the full question snapshot, selectedOptionIds, selectedAnswers, correctAnswers, displayedOptionOrder, correct, skipped, confidence and desiredEnabled. Confidence is `confident`, `unsure`, `guessed` or null for an unrated skip. Native review card status changes are recorded separately; a successful test save does not imply every card update succeeded.
+Use one direct child bullet exactly `TestLab native test v1`, topic headings and independent native MC questions. Put the correct source choice first; RemNote shuffles choices in native practice.
 
-Use `question.id`, `question.remId`, topics, source and the attempt's documentId to distinguish questions. The same question ID can appear in different tests. A parentAttemptId identifies a retry/retake relationship; check question membership and title before comparing percentages. A 100% retry on five mistakes is not the same as 100% on a full 50-question test. Earlier records are snapshots and are not updated when the bank changes. Track correctness and confidence separately.
-
-Prioritize confidently wrong answers as likely misconceptions; then wrong/omitted answers; then guessed or unsure correct answers. Include a smaller mixed sample of confidently correct topics to check retention. Use new applications and plausible distractors rather than only repeating wording. Verify course coverage, answer keys and explanations against the actual notes; these records describe the user's performance, not proof that an AI-authored key is correct. If a key is disputed, resolve it before inferring a knowledge gap. State sample size and avoid claiming mastery from a single correct response.
-
-## Test creation: preferred route
-
-Return a single JSON bank using the example schema below. The user can paste it into Test Lab's import area. No letters are embedded in option text; the interface assigns letters after shuffling. Correct keys refer to stable option IDs. Use `correctOptionIds` with more than one ID for select-all-that-apply.
-
-```json
-{
-  "schema": "testlab-bank-v1",
-  "title": "Course — Topic — Practice 01",
-  "course": "Exact course name",
-  "questions": [
-    {
-      "id": "course-topic-001",
-      "prompt": "Question text",
-      "options": [
-        {"id": "o1", "text": "First answer"},
-        {"id": "o2", "text": "Second answer"}
-      ],
-      "correctOptionIds": ["o2"],
-      "topics": ["Exact topic"],
-      "explanation": "Source-grounded explanation of the answer and misconception.",
-      "source": "Actual RemNote source ID/link, lecture/page or other verifiable reference"
-    }
-  ]
-}
+```markdown
+- TestLab native test v1
+- Arithmetic — synthetic example
+  - Which number is even? >>A)
+    - 4
+    - 3
+    - 7
+    - 9
 ```
 
-Use 1–200 questions and 2–12 options each. Question IDs and option IDs within their scope must be unique. No null/missing keys or invented sources. Do not pass remId/metadataSnapshot in an import; the plugin assigns source Rem IDs after creating the cards.
+Read created content back. The document strip must identify SDK-recognised MC cards; an arrow in a plain export alone is not enough. The user uses the document's normal Practice all/from beginning. Actual academic questions must come from the user's sources; synthetic arithmetic is for software QA.
 
-## Direct creation through the RemNote connector
+## Read real progress first
 
-An agent with document-write tools can avoid the JSON-paste step. Create a dedicated new document under the appropriate course; never replace existing study notes. Add a plain note:
+Search **Test Lab — Native Attempts**, then read actual attempt children through the RemNote connector. Follow returned Rem IDs if truncated. The sidebar/session cache and prior assistant status are not proof of saved ordinary notes.
 
-`TestLab bank v1: {"schema":"testlab-bank-v1","course":"Exact course name"}`
+Records remain ordinary searchable bullets:
 
-For each question, create a native **forward** question/answer card at the document's immediate child level. Its front is exactly `prompt`. Its back is the correct option text(s), joined by `; `, followed by two actual newline characters and `explanation` if nonempty. Add a plain child under that card:
+- `testlab-native-snapshot-v1`: initial source document, card/rem IDs, question and option wording, topic path and initial enabled state.
+- `testlab-native-attempt-v1`: identity, document, start/last session-end time, attemptNumber, previousAttemptId, numberingBasis, startReason, resumeCount, timestamped sessions, status, expected/excluded/unreviewed cards, first-pass correct/wrong/Hard/unknown, distinct coverage, total reviews, weakAreas and uncertainCorrect.
+- `testlab-native-review-v1`: immutable native review, attempt-prefixed ID, card/question snapshot, native score/source, correctness, explicit/null confidence, time, pass (first/repeat), questionReviewNumber and optional attemptNumber. Older records can omit added fields.
+- `testlab-native-attempt-context-v1`: contextual annotations keyed to attemptId. If `excludeFromStudyAnalytics: true` (for example, random software-check answers), exclude the whole attempt from learning/performance inference. Preserve it as software evidence.
 
-`TestLab question v1: {QUESTION_JSON}`
+A human-readable overview accompanies the machine-readable records. No user data is exported to an agent by the plugin itself; a connected agent reads normal notes with the user's granted access.
 
-QUESTION_JSON is the exact question object from the format above. Store it as literal plain text; avoid triggering flashcard syntax inside the metadata. After all questions are written, add the plain note `TestLab import complete v1`. Read back the document using the connector and verify hierarchy, prompts, back text, answer keys and metadata. RemNote Markdown parsers can differ in newline behavior; if native back text differs, use JSON import instead of guessing.
+## Attempt identity and grading rules
 
-The plugin reads immediate question children and their metadata. It intentionally does not infer an answer key from arbitrary outlines, previously imported MC internals, indentation, or the first visible option. Sources and explanations in a bank are agent-supplied and must be verified before use.
+An unfinished same-device test resumes across leaving/re-entering the queue, document switches and plugin restarts. Same attempt ID means the same first-pass score. Sessions and resumeCount describe interruptions, not new tests. Repeating a wrong question within it never erases the first-pass mistake.
 
-## Ask the agent
+Explicit **Start new attempt** creates the next numbered identity using enabled cards. **Re-enable this full test** prepares a new full retake; the user then relaunches native Practice all to include all recognised MC cards. Previous results remain linked and intact. A changed source snapshot starts a new linked attempt instead of merging different question versions. Empty/unrecognised/excluded queues do not consume numbers.
 
-"Read my completed Test Lab attempts for [course]. Identify confident misconceptions, mistakes, and uncertain correct answers. Use my current course notes and exam coverage to create a new [N]-question Test Lab bank. Target weak concepts with new applications and include some retention checks. Verify all answer keys and sources. Add it as a new test document if you can preserve Test Lab's format exactly; otherwise give me the bank JSON to import. Keep every previous attempt intact."
+Numbering began in 0.4. Older live state keeps its original ID, score and snapshots with null attemptNumber/legacy-unassigned basis rather than an invented ordinal. Do not retroactively merge historical attempts by timing or title. New numbers recover from ordinary saved summaries after local state loss, but unfinished cross-device resume and simultaneous devices are not guaranteed.
+
+Native Good/Easy = correct; Forgot = wrong; Hard = partial; other/missing/admin scores = unknown. The user can override a rating. `selectedOptionIds` is null, and native Good never proves confidence. Only explicit Confident/Unsure/Guessed is recorded; null means unknown. Do not infer a selected distractor.
+
+Coverage partial means some expected cards are unreviewed, not wrong. Coverage unavailable means no native cards were recognised; excluded means all recognised cards were initially disabled. Neither is a perfect/completed test. Some pre-0.4 zero-card historical summaries say complete; inspect counts and ignore them as performance evidence. Status paused and endedAt indicate a saved queue segment; inspect sessions and status rather than treating every interruption as a new test.
+
+## Design future questions
+
+Group by source document/topicPath and persistent source/card identities. Compare FIRST responses across genuine attempts. Inspect explicit confident errors and unsure/guessed correct answers. Respect context exclusions. Propose questions that test observed weak concepts with varied wording/application and some broad transfer coverage; do not infer unsupported exam coverage. Preserve the original source tests and histories. Do not mass re-enable cards unless the user wants a full retake.
+
+## Implementation continuation
+
+The native index owns one NativeHost writer. Widgets use session state and broadcast commands. Native MessageBroadcast arrives as `{ message }`; unwrap it before dispatch. Confidence acknowledgment follows tracker persistence; the timeout is an honest error, never a direct second-writer fallback. Completion uses event.cardId, because the next card can load first. New-attempt request IDs deduplicate replay/retry.
+
+Read AGENTS.md and the current private/Obsidian handoff when available. SDK/React interaction tests are not native QA. Follow LIVE-SMOKE-TEST.md, retain old state keys/record schemas, and document actual source/build/live evidence separately.

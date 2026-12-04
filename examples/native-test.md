@@ -1,0 +1,17 @@
+- TestLab native test v1
+- Arithmetic — synthetic plugin check, not course material
+  - Which number is even? >>A)
+    - 4
+    - 3
+    - 7
+    - 9
+  - What is 5 + 7? >>A)
+    - 12
+    - 10
+    - 11
+    - 13
+  - Which number is prime? >>A)
+    - 5
+    - 4
+    - 6
+    - 9

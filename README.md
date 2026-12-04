@@ -1,86 +1,78 @@
-# Test Lab
+# Test Lab for RemNote
 
-Full practice tests inside RemNote, with confidence ratings and an agent-readable attempt history.
+Track native multiple-choice tests while studying in RemNote's normal **Practice all / from beginning** queue. See your score and review history in the **Current test** sidebar, choose confidence before answering, and let connected agents read the saved results from ordinary RemNote notes.
 
-## What it does
+Test Lab observes native practice. It does not open a separate test player, replace native answer controls, or require a question-bank import.
 
-- Presents single-answer and select-all-that-apply questions with shuffled options.
-- Hides answers until the whole test is submitted.
-- Requires Confident, Unsure, or Guessed for every answered question; skips remain unrated.
-- Saves a device-local draft on each answer/navigation change; resumes after reopening.
-- Saves every submitted question, answer key, selected answer, confidence, correctness, topic, explanation, source and option order as ordinary RemNote notes.
-- Disables confidently correct review cards. Keeps incorrect, skipped, unsure and guessed cards enabled. A wrong answer on a later attempt re-enables the card.
-- Offers review of misses/uncertain answers and full retakes, even when native review cards are disabled.
-- Preserves earlier attempt snapshots when the bank changes.
+## Start studying
 
-## Status
+1. Open an ordinary document containing independent native multiple-choice flashcards.
+2. Click **Track this document as a test**, or run **Test Lab: track this document** once. Only designated tests are tracked.
+3. Use the document's native **Practice all / from beginning**.
+4. Optionally choose **Confident** (green), **Unsure** (amber), or **Guessed** (purple) before answering. A checkmark and “Confidence saved” confirm acknowledgment. No selection stays unknown.
+5. Accept RemNote's native rating as usual. The **Current test** sidebar shows the question, native correctness/rating, confidence, timestamp and whether this is its first response or a repeat.
 
-Version 0.1.2 is a development candidate. SDK types, 38 automated logic/repository/activation tests, the official RemNote validator and a production bundle are checked. Version 0.1.1 exposed the launcher and successfully imported the demo bank, but its split-pane view triggered repeated routing errors beside Documents & Folders. Version 0.1.2 opens the same test interface in a modal without changing the pane layout. Live verification of this change and iPad testing remain outstanding. Track actual acceptance evidence in `docs/LIVE-SMOKE-TEST.md`.
+Every review saves automatically. Leaving the queue saves its session end and partial coverage. **Open saved attempt** opens the same ordinary note your connected agent can read.
 
-This is a separate plugin, with ID `test_lab_jn`. It does not change PokéRem or its storage. Test Lab does not create synthetic native spaced-repetition history: test scores/confidence live in its normal RemNote documents. Native review cards use a forward question/answer format, while the plugin provides the multiple-choice test interface.
+## Resuming versus starting over
 
-## Run
+| Action | What happens |
+| --- | --- |
+| Reload the plugin or reopen an unfinished test on the same device | Continue the same attempt ID, score, snapshots and first-pass results. |
+| Leave a partial test, study another document, then return | Resume that test's attempt; add a timestamped session segment and resume count. |
+| Answer the same question again in that attempt | Save a repeat. An earlier first-pass mistake stays a mistake. |
+| Click **Start new attempt**, or run **Test Lab: start a new attempt** | Start the next numbered attempt with a fresh score, using currently enabled cards. Preserve the prior attempt and link its ID. |
+| Run **Test Lab: re-enable this full test** from its document | Prepare a new full retake and re-enable recognised native MC questions. Then launch native Practice all again so RemNote rebuilds the queue. |
+| Return after all expected questions have been reviewed and the queue was exited | Begin a new linked attempt when eligible cards remain. |
+| Edit question/option content between sessions | Start a new linked snapshot rather than merging different versions of the test. |
+| Enter a queue with no recognised or eligible MC cards | Show unavailable/excluded coverage; do not consume an attempt number or claim a completed test. |
 
-Node 18+ and npm are needed. Install the locked dependencies with `npm ci`, then run:
+Numbering starts with the reliable 0.4 lifecycle. Older active attempts retain their IDs and results and show **Existing attempt**; historical numbers are not guessed. A pause is not an exam failure. Unreviewed and previously disabled cards are never counted wrong.
+
+## Results and confidence
+
+Native **Good/Easy** means rating-based correct; **Forgot** means wrong; **Hard** means partial. Other/missing scores stay unknown. Users can override native ratings, so a Good rating does not prove an exact choice or confidence.
+
+The verified SDK does not expose the exact selected multiple-choice option. `selectedOptionIds` remains null. Explicit confidence is stored independently and resets for the next presentation. Correct-rated cards disable only after their ordinary review and summary notes are safely saved; wrong/Hard cards stay enabled. Disabling a source Rem affects its other appearances too, so use dedicated test documents.
+
+Search **Test Lab — Native Attempts** to read the human-readable overview, initial question/option snapshots, native review records, first-pass results, repeats, partial coverage and timestamps. Agents should follow [the agent guide](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/AGENT-GUIDE.md). Software-check attempts marked as random answers must be excluded from study-performance inference.
+
+## Installation and local development
+
+For a packaged installation, upload `release/Test-Lab-0.4.0.zip` through RemNote **Settings → Plugins → Build → Upload plugin** / the existing plugin's update action. Updating retains the plugin ID and old history. Do not clear storage while reviews are pending. A packaged installation does not need localhost.
+
+For local development, Node.js 24 and Python 3 are used for the release checks:
 
 ```sh
-npm run check-types
-npm test
-npm run build
-npm run validate
+git clone https://github.com/jostneilson/remnote-test-lab.git
+cd remnote-test-lab
+npm ci
 npm run dev
 ```
 
-The dev server uses **port 8088**, reserving 8080 for other plugins such as Agent Bridge. In RemNote's development-plugin workflow, set **Test Lab's URL to `http://localhost:8088`**. Leave other plugins' URLs unchanged. If an existing Test Lab development entry still points at 8080, update its URL and reload that plugin. Its index registers a **Test Lab** tab in the **right sidebar**, with an **Open Test Lab** button, and a **Test Lab: take a practice test** command. Open a test document, then run that command; the source document ID is passed into a modal test window. You can also paste a document ID manually. Keep the server running while using a development installation.
+Set only Test Lab's **Develop from localhost** URL to `http://localhost:8088`. Leave the server running. Reload Test Lab after index changes; keep other plugins on their own ports.
 
-Source repository: https://github.com/jostneilson/remnote-test-lab . The official CLI's `npm run validate` expects the project to be inside Git; clone the repository before running it. After validation, type checks, tests and build, `npm run package` creates `release/Test-Lab-0.1.2-unlisted-candidate.zip` with the manifest at its root. Python 3 is required for ZIP packaging. RemNote marketplace/unlisted submission requires RemNote approval. No plugin is submitted by these scripts; source publication does not mean the plugin is installed or marketplace-approved.
+```sh
+npm test
+npm run check-types
+npm run validate:manifest
+npm run build
+npm run validate
+npm run package
+```
 
-## First test
+The official validator expects a Git working directory. Packaging creates a ZIP with the manifest at its root and all native/sandbox widgets. CI runs the same checks and uploads the ZIP as a build artifact. Source publication and a successful build are separate from marketplace approval.
 
-1. Open Test Lab.
-2. Expand **Import a test from your agent**.
-3. Paste `examples/demo-bank.json`.
-4. Import, then start the test.
-5. Pick answers and confidence, finish, and submit.
-6. Open the saved attempt and check every response.
-7. Check the native question arrows: confidently correct cards should be disabled; the rest should remain enabled.
-8. Close/reopen RemNote and verify the attempt still exists. Repeat the live check on iPad after installation there.
+## Reliability, privacy and limits
 
-The demo contains synthetic software-check questions, not course material. Importing creates a new top-level document and a native forward review card for each question. Original notes are not overwritten. An interrupted import leaves its partial document intact; do not treat it as a full bank. Delete/retry it manually if desired. Existing arbitrary RemNote multiple-choice banks need explicit conversion to the format below; they are not automatically parsed.
+There is one recorder in the index widget. Confidence and sidebar widgets send commands to it. Native reviews first enter a device-local durable inbox; ordinary notes are saved before card changes. Errors stay visible with **Retry saving**. Restart/retry keeps stable review identities and avoids sequential duplicates.
 
-## Agents and new tests
+Unfinished-attempt resume state is device-local. Finished ordinary notes use RemNote's normal sync and can be read by connected agents with access to that knowledge base. New attempt numbering can recover from synced history, but simultaneous tests on multiple devices are not coordinated by a distributed lock. Use one active installation/device per test. Cross-device unfinished resume, cluster/mastery drills, global mixed queues and iPad acceptance are not claimed as verified.
 
-Read `docs/AGENT-GUIDE.md` for the input format, direct RemNote creation contract, result lookup, interpretation and adaptive-test instructions. Compatible agents need normal read/search access to the same knowledge base. No extra AI API or background agent is required to take tests or record results. An agent only designs a new test when you ask it to.
+The plugin has no application-level third-party API, paid service, external AI call, tracking or telemetry. Notes remain in your RemNote knowledge base; local inbox/state stays in plugin storage. RemNote handles its normal sync. Permissions are `All / ReadCreateModify` and `KnowledgeBaseInfo / Read`; the plugin has no deletion path or native-code request. See [privacy and permissions](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/PRIVACY.md).
 
-Each question must have a stable ID and its own source Rem. Metadata lives in a plain child note beginning `TestLab question v1: `. Keep the prompt, native answer, and metadata consistent; the loader rejects a changed prompt or answer to avoid silently grading stale keys. Do not put multiple independent questions under a single native card.
+## Release information
 
-## Reliability and limits
+0.4.0 is the submission candidate. The previous 0.3.1 native flow has live connector evidence for correct/wrong results and explicit confidence. The 0.4 attempt lifecycle and colours have automated regression coverage; complete the remaining [live smoke check](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/LIVE-SMOKE-TEST.md) before submission. Mobile enablement is configuration, not proof of mobile QA.
 
-Submission stores a frozen draft locally, writes the ordinary RemNote attempt document, then writes its completion marker last. Only then does it apply card changes. Failed saves can be retried using the same attempt ID. Agent readers must ignore attempts without the completion marker. Card failures are surfaced in the UI and written in `Card policy run v1` records. The saved score is independent of card-update success.
-
-Drafts are device-local, not cross-device. Finished notes use RemNote's normal sync; visibility to other devices/agents depends on that sync completing. Keep a test on one device at a time. Avoid running Test Lab in two panes for the same draft or submitting the same draft concurrently from different clients: there is no distributed lock. Idempotency handles sequential retries, not simultaneous writes. A device-local pending result is not agent-visible until saved to normal notes.
-
-Card enablement is a property of the native source Rem: disabling it also disables its appearances elsewhere. Only the dedicated imported bank cards are targeted. The plugin requests `All / ReadCreateModify` to read selected banks, create result notes and toggle cards, plus `KnowledgeBaseInfo / Read` to keep attempts scoped to the correct knowledge base. It does not request deletion permission; it has no deletion paths, paid APIs, telemetry, server, or outgoing network requests in its application code.
-
-Version 0.1 is text-only: no diagrams, rich image questions, essay grading, countdown enforcement, or automatic external agent execution. A timer shows elapsed wall-clock time including breaks. Question and answer shuffling do not rely on memorizing letter positions; the stored key uses stable option IDs.
-
-## SDK references
-
-- https://plugins.remnote.com/advanced/widgets
-- https://plugins.remnote.com/api/classes/Rem
-- https://plugins.remnote.com/api/classes/WindowNamespace
-- https://plugins.remnote.com/advanced/manifest
-- https://plugins.remnote.com/advanced/unlisted_plugins
-
-## Project files
-
-- `src/model.ts`: validated bank format, exact-set grading, confidence policy and attempt snapshots.
-- `src/repository.ts`: RemNote import/load, agent-readable results, retry-safe sequential persistence and card updates.
-- `src/widgets/`: command registration and responsive test interface.
-- `tests/`: automated grading and mocked SDK persistence/integrity tests.
-- `docs/AGENT-GUIDE.md`: instructions for agents creating/adapting tests.
-- `HANDOFF.md`: observed checks, limitations and next steps.
-
-## Recovering the 0.1.1 routing error
-
-Close the old middle Test Lab pane with its top-right X. Update to 0.1.2, restart the development server on 8088, and reload Test Lab from RemNote’s plugin manager. Reopen it with the right-sidebar launcher: the test now appears in a modal. The footer identifies v0.1.2. You do not need to uninstall the plugin or re-import an existing complete bank. A failed optional source-document lookup no longer blocks opening the import screen. The modal does not close on an outside click; use Close test after queued draft writes finish.
+[Release preparation](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/RELEASING.md) · [Acceptance evidence](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/ACCEPTANCE.md) · [Changelog](https://github.com/jostneilson/remnote-test-lab/blob/main/docs/CHANGELOG.md) · [Contributing](https://github.com/jostneilson/remnote-test-lab/blob/main/CONTRIBUTING.md) · [MIT license](https://github.com/jostneilson/remnote-test-lab/blob/main/LICENSE)

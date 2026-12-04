@@ -6,13 +6,13 @@
   "repoUrl": "https://github.com/jostneilson/remnote-test-lab",
   "version": {
     "major": 0,
-    "minor": 1,
-    "patch": 2
+    "minor": 4,
+    "patch": 0
   },
   "enableOnMobile": true,
   "requestNative": false,
-  "unlisted": true,
-  "description": "Full practice tests, confidence tracking, readable attempt history, and automatic review of missed questions.",
+  "unlisted": false,
+  "description": "Track native multiple-choice test attempts in agent-readable notes and automatically disable correct-rated test cards.",
   "requiredScopes": [
     {
       "type": "All",
@@ -23,5 +23,6 @@
       "level": "Read"
     }
   ],
-  "supportUrl": "https://github.com/jostneilson/remnote-test-lab/issues"
+  "supportUrl": "https://github.com/jostneilson/remnote-test-lab/issues",
+  "changelogUrl": "https://github.com/jostneilson/remnote-test-lab/blob/main/docs/CHANGELOG.md"
 }

@@ -1,0 +1,30 @@
+name: Check and package plugin
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check-types
+      - run: npm run validate:manifest
+      - run: npm run build
+      - run: npm run validate
+      - run: npm run package
+      - run: npm run check-release
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Test-Lab-plugin
+          path: release/Test-Lab-*.zip
+          if-no-files-found: error
