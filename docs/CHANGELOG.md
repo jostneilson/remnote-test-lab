@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.2 — avoid split-pane routing failures
+
+- Launch the test as a registered modal from both the command and sidebar, without calling openWidgetInPane.
+- Preserve optional source context, but allow launch when the document list has no source Rem or pane lookup fails.
+- Disable outside-click dismissal and provide Close test after queued draft writes finish.
+- Existing banks, attempts and draft storage keys remain compatible.
+
+Verification: 38 automated tests, type checking, official validation and build pass. Tests reject pane-route changes and cover empty/unreadable source panes. The new modal flow still requires live verification.
+
 ## 0.1.1 — launch controls and development isolation
 
 - Register the dedicated test pane before commands can open it.

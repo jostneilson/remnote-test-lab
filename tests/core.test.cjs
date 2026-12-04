@@ -42,14 +42,20 @@ test('rejects null bank cleanly',()=>assert.throws(()=>parseBank('null'),/Use te
 function activationHarness() {
  const vm=require('node:vm'),fs=require('node:fs'),esbuild=require('esbuild'),path=require('node:path');
  let activate; const widgets=new Map(),commands=new Map(),opened=[];
- const sdk={WidgetLocation:{Pane:'Pane',RightSidebar:'RightSidebar'},declareIndexPlugin:onActivate=>{activate=onActivate;}};
+ const sdk={WidgetLocation:{Pane:'Pane',Popup:'Popup',RightSidebar:'RightSidebar'},declareIndexPlugin:onActivate=>{activate=onActivate;}};
  const code=esbuild.transformSync(fs.readFileSync(path.join(__dirname,'../src/widgets/index.tsx'),'utf8'),{loader:'tsx',format:'cjs',target:'node18'}).code;
  vm.runInNewContext(code,{require:name=>{assert.equal(name,'@remnote/plugin-sdk');return sdk;},exports:{},console});
- const plugin={rootURL:'http://localhost:8088/',app:{registerWidget:async(name,location,options)=>widgets.set(location,{name,options}),registerCommand:async c=>commands.set(c.id,c),registerSidebarButton:async()=>{}},window:{getOpenPaneRemId:async()=> 'source-doc',openWidgetInPane:async(name,context)=>{if(widgets.get('Pane')?.name!==name)throw Error('Pane widget is not registered');opened.push({name,context});}}};
+ const plugin={rootURL:'http://localhost:8088/',app:{registerWidget:async(name,location,options)=>widgets.set(location,{name,options}),registerCommand:async c=>commands.set(c.id,c),registerSidebarButton:async()=>{}},window:{getOpenPaneRemId:async()=> 'source-doc',openWidgetInPane:async()=>{throw Error('Pane routing is unsafe from the document list');}},widget:{openPopup:async(name,context,clickOutside)=>{if(widgets.get('Popup')?.name!==name)throw Error('Test modal is not registered');opened.push({name,context,clickOutside});}}};
  return {activate,plugin,widgets,commands,opened};
 }
-test('take-test command opens a registered test pane with its source document',async()=>{
+test('take-test command opens a registered modal without touching pane routing',async()=>{
  const h=activationHarness();await h.activate(h.plugin);await h.commands.get('take-test').action();assert.equal(h.opened.length,1);assert.equal(h.opened[0].name,'test_lab');assert.equal(h.opened[0].context.documentId,'source-doc');
+});
+test('launch from Documents and Folders works without a source document',async()=>{
+ const h=activationHarness();h.plugin.window.getOpenPaneRemId=async()=>undefined;await h.activate(h.plugin);await h.commands.get('take-test').action();assert.equal(h.opened.length,1);assert.equal(h.opened[0].context.documentId,undefined);assert.equal(h.opened[0].clickOutside,false);
+});
+test('an unavailable source pane cannot prevent opening the import screen',async()=>{
+ const h=activationHarness();h.plugin.window.getOpenPaneRemId=async()=>{throw Error('No readable document pane');};await h.activate(h.plugin);await h.commands.get('take-test').action();assert.equal(h.opened.length,1);assert.equal(h.opened[0].context.documentId,undefined);
 });
 test('activation exposes a visible right-sidebar tab with a launcher',async()=>{
  const h=activationHarness();await h.activate(h.plugin);const tab=h.widgets.get('RightSidebar');assert.ok(tab,'No right-sidebar tab was registered');assert.ok(tab.options.widgetTabTitle);assert.ok(tab.options.widgetTabIcon);

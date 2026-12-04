@@ -21,7 +21,7 @@ function TestLab() {
   };
   useEffect(()=>{void run(async()=>{
     const current=await plugin.kb.getCurrentKnowledgeBaseData();setKb(current._id);
-    const context=await plugin.widget.getWidgetContext<WidgetLocation.Pane>();
+    const context=await plugin.widget.getWidgetContext<WidgetLocation.Popup>();
     setSource(context.contextData?.documentId || '');
     const draft=await plugin.storage.getLocal<Session>(draftKey(current._id));
     if(draft && draft.schema==='testlab-session-v1' && draft.kbId===current._id) {setSession(draft);setNotice('Your saved attempt is ready to resume.');}
@@ -61,7 +61,7 @@ function TestLab() {
   const elapsed=session?Math.max(0,Math.floor(((session.submittedAt?Date.parse(session.submittedAt):tick)-Date.parse(session.startedAt))/1000)):0;
   const answered=session?Object.values(session.responses).filter(r=>r.selected.length).length:0;
   return <main className="lab">
-    <header><div><div className="eyebrow">PRACTICE WITH PURPOSE</div><h1>Test Lab<span>●</span></h1></div><button className="quiet" disabled={busy} onClick={()=>void run(async()=>{await (await historyRoot(plugin)).openRemAsPage();})}>Attempt history ↗</button></header>
+    <header><div><div className="eyebrow">PRACTICE WITH PURPOSE</div><h1>Test Lab<span>●</span></h1></div><div className="actions"><button className="quiet" disabled={busy} onClick={()=>void run(async()=>{await writes.current;await (await historyRoot(plugin)).openRemAsPage();await plugin.widget.closePopup();})}>Attempt history ↗</button><button className="quiet" disabled={busy} onClick={()=>void run(async()=>{await writes.current;await plugin.widget.closePopup();})}>Close test</button></div></header>
     {error&&<div role="alert" className="alert">{error}</div>}
     {notice&&<div role="status" className="notice">{notice}</div>}
     {!ready&&<p>Connecting to RemNote…</p>}
@@ -93,7 +93,7 @@ function TestLab() {
       <section className="panel"><h3>Your question review</h3>{rows.map((r,i)=><details className="review" key={r.question.id}><summary><span className={r.correct?'good':'bad'}>{r.skipped?'—':r.correct?'✓':'✕'}</span> {i+1}. {r.question.prompt}<small>{r.confidence || 'Unrated'} · {r.keepEnabled?'Review':'Confident & correct'}</small></summary><p><strong>Your answer:</strong> {r.question.options.filter(o=>r.selected.includes(o.id)).map(o=>o.text).join('; ')||'Skipped'}</p><p><strong>Correct:</strong> {r.question.options.filter(o=>r.question.correctOptionIds.includes(o.id)).map(o=>o.text).join('; ')}</p>{r.question.explanation&&<p>{r.question.explanation}</p>}</details>)}</section>
       {receipt&&<div className="actions"><button disabled={busy||!stat.review} onClick={()=>void run(()=>start({schema:'testlab-bank-v1',title:session.title+' — Review',course:session.course,questions:rows.filter(r=>r.keepEnabled).map(r=>r.question)},session.documentId,session.id))}>Retry misses & uncertain</button><button disabled={busy} onClick={()=>void run(async()=>{const b=await loadBank(plugin,session.documentId);await start(b,session.documentId,session.id);})}>Retake full test</button><button disabled={busy} onClick={()=>void run(async()=>{await plugin.storage.setLocal(draftKey(kb),null);setSession(undefined);setBank(undefined);setReceipt('');setNotice('');})}>Choose another test</button></div>}
     </>}
-    <footer>Test Lab · v0.1 · Your attempts stay in your knowledge base.</footer>
+    <footer>Test Lab · v0.1.2 · Your attempts stay in your knowledge base.</footer>
   </main>;
 }
 renderWidget(TestLab);

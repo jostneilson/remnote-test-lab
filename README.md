@@ -15,7 +15,7 @@ Full practice tests inside RemNote, with confidence ratings and an agent-readabl
 
 ## Status
 
-Version 0.1.1 is a development candidate. SDK types, 36 automated logic/repository/activation tests, the official RemNote validator and a production bundle are checked. Version 0.1.0 was observed failing to expose its launch controls in live RemNote. This update registers its pane and a visible right-sidebar launcher, separates its development port from other plugins, and adds the knowledge-base metadata permission. Live re-testing and iPad testing remain outstanding. Mobile being enabled in the manifest is not evidence of iPad compatibility. Track actual acceptance evidence in `docs/LIVE-SMOKE-TEST.md`.
+Version 0.1.2 is a development candidate. SDK types, 38 automated logic/repository/activation tests, the official RemNote validator and a production bundle are checked. Version 0.1.1 exposed the launcher and successfully imported the demo bank, but its split-pane view triggered repeated routing errors beside Documents & Folders. Version 0.1.2 opens the same test interface in a modal without changing the pane layout. Live verification of this change and iPad testing remain outstanding. Track actual acceptance evidence in `docs/LIVE-SMOKE-TEST.md`.
 
 This is a separate plugin, with ID `test_lab_jn`. It does not change PokéRem or its storage. Test Lab does not create synthetic native spaced-repetition history: test scores/confidence live in its normal RemNote documents. Native review cards use a forward question/answer format, while the plugin provides the multiple-choice test interface.
 
@@ -31,9 +31,9 @@ npm run validate
 npm run dev
 ```
 
-The dev server uses **port 8088**, reserving 8080 for other plugins such as Agent Bridge. In RemNote's development-plugin workflow, set **Test Lab's URL to `http://localhost:8088`**. Leave other plugins' URLs unchanged. If an existing Test Lab development entry still points at 8080, update its URL and reload that plugin. Its index registers a **Test Lab** tab in the **right sidebar**, with an **Open Test Lab** button, and a **Test Lab: take a practice test** command. Open a test document, then run that command; the source document ID is passed into a dedicated pane. You can also paste a document ID manually. Keep the server running while using a development installation.
+The dev server uses **port 8088**, reserving 8080 for other plugins such as Agent Bridge. In RemNote's development-plugin workflow, set **Test Lab's URL to `http://localhost:8088`**. Leave other plugins' URLs unchanged. If an existing Test Lab development entry still points at 8080, update its URL and reload that plugin. Its index registers a **Test Lab** tab in the **right sidebar**, with an **Open Test Lab** button, and a **Test Lab: take a practice test** command. Open a test document, then run that command; the source document ID is passed into a modal test window. You can also paste a document ID manually. Keep the server running while using a development installation.
 
-Source repository: https://github.com/jostneilson/remnote-test-lab . The official CLI's `npm run validate` expects the project to be inside Git; clone the repository before running it. After validation, type checks, tests and build, `npm run package` creates `release/Test-Lab-0.1.1-unlisted-candidate.zip` with the manifest at its root. Python 3 is required for ZIP packaging. RemNote marketplace/unlisted submission requires RemNote approval. No plugin is submitted by these scripts; source publication does not mean the plugin is installed or marketplace-approved.
+Source repository: https://github.com/jostneilson/remnote-test-lab . The official CLI's `npm run validate` expects the project to be inside Git; clone the repository before running it. After validation, type checks, tests and build, `npm run package` creates `release/Test-Lab-0.1.2-unlisted-candidate.zip` with the manifest at its root. Python 3 is required for ZIP packaging. RemNote marketplace/unlisted submission requires RemNote approval. No plugin is submitted by these scripts; source publication does not mean the plugin is installed or marketplace-approved.
 
 ## First test
 
@@ -80,3 +80,7 @@ Version 0.1 is text-only: no diagrams, rich image questions, essay grading, coun
 - `tests/`: automated grading and mocked SDK persistence/integrity tests.
 - `docs/AGENT-GUIDE.md`: instructions for agents creating/adapting tests.
 - `HANDOFF.md`: observed checks, limitations and next steps.
+
+## Recovering the 0.1.1 routing error
+
+Close the old middle Test Lab pane with its top-right X. Update to 0.1.2, restart the development server on 8088, and reload Test Lab from RemNote’s plugin manager. Reopen it with the right-sidebar launcher: the test now appears in a modal. The footer identifies v0.1.2. You do not need to uninstall the plugin or re-import an existing complete bank. A failed optional source-document lookup no longer blocks opening the import screen. The modal does not close on an outside click; use Close test after queued draft writes finish.

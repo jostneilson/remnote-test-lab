@@ -26,11 +26,11 @@ if(!data.demo){
 }
 const plugin={
  kb:{getCurrentKnowledgeBaseData:async()=>({_id:'preview-kb',name:'Preview'})},
- widget:{getWidgetContext:async()=>({contextData:{documentId:'demo'}})},
+ widget:{getWidgetContext:async()=>({contextData:{documentId:'demo'}}),closePopup:async()=>{}},
  storage:{getLocal:async(key:string)=>JSON.parse(localStorage.getItem(key)||'null'),setLocal:async(key:string,value:any)=>{localStorage.setItem(key,JSON.stringify(value));}},
  richText:{toString:async(t:string[])=>t.join('')},
  rem:{createRem:async()=>create(),findOne:async(id:string)=>wrap(id),findByName:async(t:string[],parent:string|null)=>{const d=Object.values(data).find(d=>d.parent===parent&&d.text.join('')===t.join(''));return d?wrap(d.id):undefined;}}
 };
-export const WidgetLocation={Pane:'pane'};
+export const WidgetLocation={Popup:'popup'};
 export function usePlugin(){return plugin;}
 export function renderWidget(Component:React.ComponentType){ReactDOM.render(<Component/>,document.getElementById('root'));}
