@@ -15,7 +15,7 @@ Full practice tests inside RemNote, with confidence ratings and an agent-readabl
 
 ## Status
 
-Version 0.1.0 is a development candidate. SDK types, 34 automated logic/repository tests, the official RemNote validator and a production bundle are checked. It has not yet been installed or exercised in the live RemNote app or on an iPad. Mobile is enabled in the manifest; this is not evidence of iPad compatibility. Live installation, sync behavior and native card toggling must be smoke-tested before relying on the plugin for exam prep. Track actual acceptance evidence in `docs/LIVE-SMOKE-TEST.md`.
+Version 0.1.1 is a development candidate. SDK types, 36 automated logic/repository/activation tests, the official RemNote validator and a production bundle are checked. Version 0.1.0 was observed failing to expose its launch controls in live RemNote. This update registers its pane and a visible right-sidebar launcher, separates its development port from other plugins, and adds the knowledge-base metadata permission. Live re-testing and iPad testing remain outstanding. Mobile being enabled in the manifest is not evidence of iPad compatibility. Track actual acceptance evidence in `docs/LIVE-SMOKE-TEST.md`.
 
 This is a separate plugin, with ID `test_lab_jn`. It does not change PokéRem or its storage. Test Lab does not create synthetic native spaced-repetition history: test scores/confidence live in its normal RemNote documents. Native review cards use a forward question/answer format, while the plugin provides the multiple-choice test interface.
 
@@ -31,9 +31,9 @@ npm run validate
 npm run dev
 ```
 
-The dev server uses port 8080, as in the official RemNote template. Choose another port if it is occupied. Attach the local plugin using RemNote's development-plugin workflow. Its index widget registers a **Test Lab** sidebar button and **Test Lab: take a practice test** command. Open a test document, then run that command; the source document ID is passed into a dedicated pane. You can also paste a document ID manually.
+The dev server uses **port 8088**, reserving 8080 for other plugins such as Agent Bridge. In RemNote's development-plugin workflow, set **Test Lab's URL to `http://localhost:8088`**. Leave other plugins' URLs unchanged. If an existing Test Lab development entry still points at 8080, update its URL and reload that plugin. Its index registers a **Test Lab** tab in the **right sidebar**, with an **Open Test Lab** button, and a **Test Lab: take a practice test** command. Open a test document, then run that command; the source document ID is passed into a dedicated pane. You can also paste a document ID manually. Keep the server running while using a development installation.
 
-Source repository: https://github.com/jostneilson/remnote-test-lab . The official CLI's `npm run validate` expects the project to be inside Git; clone the repository before running it. After validation, type checks, tests and build, `npm run package` creates `release/Test-Lab-0.1.0-unlisted-candidate.zip` with the manifest at its root. Python 3 is required for ZIP packaging. RemNote marketplace/unlisted submission requires RemNote approval. No plugin is submitted by these scripts; source publication does not mean the plugin is installed or marketplace-approved.
+Source repository: https://github.com/jostneilson/remnote-test-lab . The official CLI's `npm run validate` expects the project to be inside Git; clone the repository before running it. After validation, type checks, tests and build, `npm run package` creates `release/Test-Lab-0.1.1-unlisted-candidate.zip` with the manifest at its root. Python 3 is required for ZIP packaging. RemNote marketplace/unlisted submission requires RemNote approval. No plugin is submitted by these scripts; source publication does not mean the plugin is installed or marketplace-approved.
 
 ## First test
 
@@ -60,7 +60,7 @@ Submission stores a frozen draft locally, writes the ordinary RemNote attempt do
 
 Drafts are device-local, not cross-device. Finished notes use RemNote's normal sync; visibility to other devices/agents depends on that sync completing. Keep a test on one device at a time. Avoid running Test Lab in two panes for the same draft or submitting the same draft concurrently from different clients: there is no distributed lock. Idempotency handles sequential retries, not simultaneous writes. A device-local pending result is not agent-visible until saved to normal notes.
 
-Card enablement is a property of the native source Rem: disabling it also disables its appearances elsewhere. Only the dedicated imported bank cards are targeted. The plugin has broad SDK permissions because it must read user-selected banks, create results and toggle their cards; it has no deletion paths, paid APIs, telemetry, server, or outgoing network requests in its application code.
+Card enablement is a property of the native source Rem: disabling it also disables its appearances elsewhere. Only the dedicated imported bank cards are targeted. The plugin requests `All / ReadCreateModify` to read selected banks, create result notes and toggle cards, plus `KnowledgeBaseInfo / Read` to keep attempts scoped to the correct knowledge base. It does not request deletion permission; it has no deletion paths, paid APIs, telemetry, server, or outgoing network requests in its application code.
 
 Version 0.1 is text-only: no diagrams, rich image questions, essay grading, countdown enforcement, or automatic external agent execution. A timer shows elapsed wall-clock time including breaks. Question and answer shuffling do not rely on memorizing letter positions; the stored key uses stable option IDs.
 

@@ -8,7 +8,7 @@ const built=JSON.parse(fs.readFileSync('dist/manifest.json','utf8'));
 if(!parseManifest(source).success)throw Error('Set and validate the actual source repository URL before packaging.');
 if(JSON.stringify(source)!==JSON.stringify(built))throw Error('Rebuild: dist manifest does not match source.');
 if(pkg.version!==[built.version.major,built.version.minor,built.version.patch].join('.'))throw Error('Package/manifest version mismatch.');
-for(const filename of ['index.js','index-sandbox.js','test_lab.js','test_lab-sandbox.js','index.html','logo.svg'])if(!fs.existsSync(path.join('dist',filename)))throw Error('Missing build file: '+filename);
+for(const filename of ['index.js','index-sandbox.js','test_lab.js','test_lab-sandbox.js','test_lab_launcher.js','test_lab_launcher-sandbox.js','index.html','logo.svg'])if(!fs.existsSync(path.join('dist',filename)))throw Error('Missing build file: '+filename);
 fs.mkdirSync('release',{recursive:true});
 const filename=path.resolve('release',`Test-Lab-${pkg.version}-unlisted-candidate.zip`);
 const code=`from pathlib import Path\nimport zipfile,sys\nroot=Path('dist')\nwith zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:\n for p in sorted(root.rglob('*')):\n  if p.is_file(): z.write(p,str(p.relative_to(root)))\nwith zipfile.ZipFile(sys.argv[1]) as z:\n assert z.testzip() is None\n assert 'manifest.json' in z.namelist()\n`;

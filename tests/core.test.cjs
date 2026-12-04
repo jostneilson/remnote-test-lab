@@ -38,3 +38,19 @@ test('changed native answer blocks load and card policy',async()=>{const f=fake(
 test('incomplete imports cannot become a test',async()=>{const f=fake();const id=await importBank(f.p,bank);const marker=[...f.rems.values()].find(r=>r.text[0]==='TestLab import complete v1');f.rems.delete(marker._id);f.rems.get(id).children=f.rems.get(id).children.filter(x=>x!==marker._id);await assert.rejects(()=>loadBank(f.p,id),/bank is incomplete/);});
 test('rejects reserved question IDs before creating response maps',()=>{for(const id of ['__proto__','constructor','prototype'])assert.throws(()=>parseBank(JSON.stringify({...bank,questions:[{...question,id}]})),/reserved/);});
 test('rejects null bank cleanly',()=>assert.throws(()=>parseBank('null'),/Use testlab/));
+
+function activationHarness() {
+ const vm=require('node:vm'),fs=require('node:fs'),esbuild=require('esbuild'),path=require('node:path');
+ let activate; const widgets=new Map(),commands=new Map(),opened=[];
+ const sdk={WidgetLocation:{Pane:'Pane',RightSidebar:'RightSidebar'},declareIndexPlugin:onActivate=>{activate=onActivate;}};
+ const code=esbuild.transformSync(fs.readFileSync(path.join(__dirname,'../src/widgets/index.tsx'),'utf8'),{loader:'tsx',format:'cjs',target:'node18'}).code;
+ vm.runInNewContext(code,{require:name=>{assert.equal(name,'@remnote/plugin-sdk');return sdk;},exports:{},console});
+ const plugin={rootURL:'http://localhost:8088/',app:{registerWidget:async(name,location,options)=>widgets.set(location,{name,options}),registerCommand:async c=>commands.set(c.id,c),registerSidebarButton:async()=>{}},window:{getOpenPaneRemId:async()=> 'source-doc',openWidgetInPane:async(name,context)=>{if(widgets.get('Pane')?.name!==name)throw Error('Pane widget is not registered');opened.push({name,context});}}};
+ return {activate,plugin,widgets,commands,opened};
+}
+test('take-test command opens a registered test pane with its source document',async()=>{
+ const h=activationHarness();await h.activate(h.plugin);await h.commands.get('take-test').action();assert.equal(h.opened.length,1);assert.equal(h.opened[0].name,'test_lab');assert.equal(h.opened[0].context.documentId,'source-doc');
+});
+test('activation exposes a visible right-sidebar tab with a launcher',async()=>{
+ const h=activationHarness();await h.activate(h.plugin);const tab=h.widgets.get('RightSidebar');assert.ok(tab,'No right-sidebar tab was registered');assert.ok(tab.options.widgetTabTitle);assert.ok(tab.options.widgetTabIcon);
+});

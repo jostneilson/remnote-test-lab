@@ -72,7 +72,7 @@ const config = {
       const urlSearchParams = new URLSearchParams(window.location.search);
       const queryParams = Object.fromEntries(urlSearchParams.entries());
       const widgetName = queryParams["widgetName"];
-      if (!["index", "test_lab"].includes(widgetName)) {
+      if (!["index", "test_lab", "test_lab_launcher"].includes(widgetName)) {
         document.body.textContent="Open Test Lab from RemNote.";
       } else {
       const s = document.createElement('script');
@@ -113,8 +113,8 @@ if (isProd) {
 } else {
   // for more information, see https://webpack.js.org/configuration/dev-server
   config.devServer = {
-    port: 8080,
-    open: true,
+    port: 8088,
+    open: false,
     hot: true,
     compress: true,
     watchFiles: ['src/*'],
